@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Battle - Vote Now</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(139, 92, 246, 0.5), 0 0 40px rgba(139, 92, 246, 0.3); }
+            50% { box-shadow: 0 0 30px rgba(139, 92, 246, 0.8), 0 0 60px rgba(139, 92, 246, 0.5); }
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(-45deg, #0f0c29, #302b63, #24243e, #1a1a2e);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+        
+        #setup-screen {
+            background: rgba(15, 12, 41, 0.85);
+            backdrop-filter: blur(20px);
+            padding: 50px;
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            border: 2px solid rgba(139, 92, 246, 0.3);
+            text-align: center;
+            max-width: 450px;
+            animation: glow 3s ease-in-out infinite;
+        }
+        
+        #setup-screen h1 {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 42px;
+            margin-bottom: 15px;
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+        
+        #setup-screen p {
+            color: #a0a0ff;
+            margin-bottom: 30px;
+            font-size: 16px;
+            letter-spacing: 1px;
+        }
+        
+        .input-group {
+            margin-bottom: 25px;
+            text-align: left;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #b8b8ff;
+            font-weight: 600;
+            font-size: 14px;
+            letter-spacing: 0.5px;
+        }
+        
+        input[type="text"] {
+            padding: 15px;
+            font-size: 15px;
+            border: 2px solid rgba(139, 92, 246, 0.4);
+            border-radius: 12px;
+            width: 100%;
+            background: rgba(30, 30, 60, 0.6);
+            color: white;
+            transition: all 0.3s;
+        }
+        
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #8b5cf6;
+            background: rgba(30, 30, 60, 0.8);
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.3);
+        }
+        
+        input[type="text"]::placeholder {
+            color: #6b6b9f;
+        }
+        
+        button {
+            padding: 15px 40px;
+            font-size: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 700;
+            letter-spacing: 1px;
+            box-shadow: 0 5px 20px rgba(139, 92, 246, 0.4);
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(139, 92, 246, 0.6);
+        }
+        
+        #game-container {
+            display: none;
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+        }
+        
+        #game-canvas {
+            display: block;
+            background: linear-gradient(-45deg, #0f0c29, #302b63, #24243e, #1a1a2e);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+        }
+        
+        .panel {
+            position: absolute;
+            background: rgba(15, 12, 41, 0.9);
+            backdrop-filter: blur(20px);
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            border: 2px solid rgba(139, 92, 246, 0.3);
+        }
+        
+        #scoreboard {
+            top: 20px;
+            right: 20px;
+            min-width: 220px;
+        }
+        
+        #scoreboard h3 {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: 800;
+        }
+        
+        .vote-count {
+            margin: 10px 0;
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 15px;
+            transition: all 0.3s;
+        }
+        
+        .vote-count:hover {
+            transform: scale(1.05);
+        }
+        
+        #instructions {
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 20px 35px;
+            text-align: center;
+            color: #b8b8ff;
+            font-size: 15px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+        
+        #players-online {
+            top: 20px;
+            left: 20px;
+            min-width: 200px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        #players-online h4 {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 12px;
+            font-size: 18px;
+            font-weight: 800;
+        }
+        
+        #player-list {
+            color: #b8b8ff;
+            font-size: 14px;
+        }
+        
+        #chat-panel {
+            bottom: 30px;
+            right: 20px;
+            width: 350px;
+            height: 400px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        #chat-panel h4 {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 12px;
+            font-size: 18px;
+            font-weight: 800;
+            text-align: center;
+        }
+        
+        #chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: rgba(30, 30, 60, 0.4);
+            border-radius: 12px;
+        }
+        
+        .chat-message {
+            margin-bottom: 10px;
+            padding: 8px 12px;
+            background: rgba(139, 92, 246, 0.2);
+            border-radius: 8px;
+            border-left: 3px solid;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .chat-message .username {
+            font-weight: bold;
+            font-size: 13px;
+            margin-bottom: 3px;
+        }
+        
+        .chat-message .text {
+            color: #e0e0ff;
+            font-size: 14px;
+            word-wrap: break-word;
+        }
+        
+        .chat-message .timestamp {
+            color: #8888aa;
+            font-size: 11px;
+            margin-top: 3px;
+        }
+        
+        #chat-input-container {
+            display: flex;
+            gap: 10px;
+        }
+        
+        #chat-input {
+            flex: 1;
+            padding: 12px;
+            font-size: 14px;
+            border: 2px solid rgba(139, 92, 246, 0.4);
+            border-radius: 10px;
+            background: rgba(30, 30, 60, 0.6);
+            color: white;
+        }
+        
+        #chat-input:focus {
+            outline: none;
+            border-color: #8b5cf6;
+            box-shadow: 0 0 15px rgba(139, 92, 246, 0.3);
+        }
+        
+        #send-btn {
+            padding: 12px 20px;
+            font-size: 14px;
+        }
+        
+        #history-panel {
+            top: 340px;
+            left: 20px;
+            width: 200px;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+        
+        #history-panel h4 {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 12px;
+            font-size: 18px;
+            font-weight: 800;
+        }
+        
+        .history-item {
+            padding: 8px;
+            margin-bottom: 5px;
+            background: rgba(139, 92, 246, 0.15);
+            border-radius: 8px;
+            color: #b8b8ff;
+            font-size: 13px;
+        }
+        
+        .history-item .name {
+            font-weight: bold;
+            color: white;
+        }
+        
+        .history-item .time {
+            font-size: 11px;
+            color: #8888aa;
+        }
+        
+        #status {
+            margin-top: 20px;
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        
+        .status-success {
+            background: rgba(52, 211, 153, 0.2);
+            color: #34d399;
+            border: 1px solid #34d399;
+        }
+        
+        .status-error {
+            background: rgba(248, 113, 113, 0.2);
+            color: #f87171;
+            border: 1px solid #f87171;
+        }
+        
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: rgba(30, 30, 60, 0.3);
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: rgba(139, 92, 246, 0.5);
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(139, 92, 246, 0.7);
+        }
+    </style>
+</head>
+<body>
+    <div id="setup-screen">
+        <h1>🤖 AI BATTLE</h1>
+        <p>Join the ultimate voting arena</p>
+        
+        <div class="input-group">
+            <label>Firebase Database URL</label>
+            <input type="text" id="firebase-url" placeholder="https://your-project-default-rtdb.firebaseio.com">
+        </div>
+        
+        <div class="input-group">
+            <label>Your Username</label>
+            <input type="text" id="username-input" placeholder="Enter username" maxlength="15">
+        </div>
+        
+        <button id="join-btn">ENTER ARENA</button>
+        
+        <div id="status" style="display:none;"></div>
+    </div>
+
+    <div id="game-container">
+        <canvas id="game-canvas"></canvas>
+        
+        <div id="players-online" class="panel">
+            <h4>👥 Online</h4>
+            <div id="player-list"></div>
+        </div>
+
+        <div id="history-panel" class="panel">
+            <h4>📜 History</h4>
+            <div id="history-list"></div>
+        </div>
+
+        <div id="scoreboard" class="panel">
+            <h3>🏆 VOTES</h3>
+            <div id="vote-counts"></div>
+        </div>
+        
+        <div id="chat-panel" class="panel">
+            <h4>💬 CHAT</h4>
+            <div id="chat-messages"></div>
+            <div id="chat-input-container">
+                <input type="text" id="chat-input" placeholder="Type a message..." maxlength="200">
+                <button id="send-btn">Send</button>
+            </div>
+        </div>
+        
+        <div id="instructions" class="panel">
+            ⌨️ Use ARROW KEYS or WASD to move • Enter a zone to cast your vote
+        </div>
+    </div>
+
+    <script type="module">
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+        
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let myPlayer = null;
+        let players = {};
+        let currentVote = null;
+        let firebaseUrl = '';
+        let myPlayerId = null;
+        let updateInterval = null;
+        let syncInterval = null;
+        let chatMessages = [];
+        let userHistory = [];
+
+        const bubbles = [
+            { x: canvas.width * 0.25, y: canvas.height * 0.5, radius: 120, label: 'Claude', emoji: '🟠', color: '#d97706', votes: 0 },
+            { x: canvas.width * 0.5, y: canvas.height * 0.5, radius: 120, label: 'Gemini', emoji: '🔵', color: '#3b82f6', votes: 0 },
+            { x: canvas.width * 0.75, y: canvas.height * 0.5, radius: 120, label: 'ChatGPT', emoji: '🟢', color: '#10b981', votes: 0 }
+        ];
+
+        function generateId() {
+            return Date.now() + '-' + Math.random().toString(36).substr(2, 9);
+        }
+
+        function showStatus(message, isError = false) {
+            const status = document.getElementById('status');
+            status.textContent = message;
+            status.className = isError ? 'status-error' : 'status-success';
+            status.style.display = 'block';
+        }
+
+        async function fetchFirebase(path, method = 'GET', data = null) {
+            const url = `${firebaseUrl}/${path}.json`;
+            const options = { method };
+            
+            if (data && method !== 'GET') {
+                options.body = JSON.stringify(data);
+            }
+            
+            const response = await fetch(url, options);
+            
+            if (!response.ok) {
+                throw new Error(`Firebase request failed: ${response.status}`);
+            }
+            
+            return await response.json();
+        }
+
+        async function sendChatMessage(text) {
+            if (!text.trim() || !myPlayer) return;
+            
+            const message = {
+                id: generateId(),
+                username: myPlayer.username,
+                color: myPlayer.color,
+                text: text.trim(),
+                timestamp: Date.now()
+            };
+            
+            try {
+                await fetchFirebase(`chat/${message.id}`, 'PUT', message);
+                document.getElementById('chat-input').value = '';
+            } catch (error) {
+                console.error('Failed to send message:', error);
+            }
+        }
+
+        function displayChatMessages(messages) {
+            const chatContainer = document.getElementById('chat-messages');
+            const shouldScroll = chatContainer.scrollHeight - chatContainer.scrollTop <= chatContainer.clientHeight + 50;
+            
+            chatContainer.innerHTML = '';
+            
+            messages.slice(-50).forEach(msg => {
+                const msgDiv = document.createElement('div');
+                msgDiv.className = 'chat-message';
+                msgDiv.style.borderLeftColor = msg.color;
+                
+                const time = new Date(msg.timestamp);
+                const timeStr = time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                
+                msgDiv.innerHTML = `
+                    <div class="username" style="color: ${msg.color}">${escapeHtml(msg.username)}</div>
+                    <div class="text">${escapeHtml(msg.text)}</div>
+                    <div class="timestamp">${timeStr}</div>
+                `;
+                
+                chatContainer.appendChild(msgDiv);
+            });
+            
+            if (shouldScroll) {
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function displayHistory(history) {
+            const historyList = document.getElementById('history-list');
+            historyList.innerHTML = '';
+            
+            history.slice(-20).reverse().forEach(entry => {
+                const div = document.createElement('div');
+                div.className = 'history-item';
+                
+                const time = new Date(entry.timestamp);
+                const timeStr = time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                
+                div.innerHTML = `
+                    <div class="name">${escapeHtml(entry.username)}</div>
+                    <div class="time">Joined ${timeStr}</div>
+                `;
+                
+                historyList.appendChild(div);
+            });
+        }
+
+        async function addToHistory(username) {
+            const entry = {
+                id: generateId(),
+                username: username,
+                timestamp: Date.now()
+            };
+            
+            try {
+                await fetchFirebase(`history/${entry.id}`, 'PUT', entry);
+            } catch (error) {
+                console.error('Failed to add to history:', error);
+            }
+        }
+
+        async function updatePlayerPosition() {
+            if (!myPlayer || !myPlayerId) return;
+            
+            try {
+                myPlayer.lastSeen = Date.now();
+                await fetchFirebase(`players/${myPlayerId}`, 'PUT', myPlayer);
+            } catch (error) {
+                console.error('Failed to update player position:', error);
+            }
+        }
+
+        async function syncFromFirebase() {
+            try {
+                const playersData = await fetchFirebase('players', 'GET');
+                
+                if (playersData) {
+                    const now = Date.now();
+                    players = {};
+                    
+                    for (let id in playersData) {
+                        if (now - playersData[id].lastSeen < 10000) {
+                            players[id] = playersData[id];
+                        } else {
+                            await fetchFirebase(`players/${id}`, 'DELETE');
+                        }
+                    }
+                    
+                    if (myPlayer && !players[myPlayerId]) {
+                        players[myPlayerId] = myPlayer;
+                    }
+                }
+                
+                const votesData = await fetchFirebase('votes', 'GET');
+                if (votesData) {
+                    bubbles.forEach((bubble, i) => {
+                        bubble.votes = votesData[i] || 0;
+                    });
+                }
+                
+                const chatData = await fetchFirebase('chat', 'GET');
+                if (chatData) {
+                    chatMessages = Object.values(chatData).sort((a, b) => a.timestamp - b.timestamp);
+                    displayChatMessages(chatMessages);
+                }
+                
+                const historyData = await fetchFirebase('history', 'GET');
+                if (historyData) {
+                    userHistory = Object.values(historyData).sort((a, b) => a.timestamp - b.timestamp);
+                    displayHistory(userHistory);
+                }
+                
+                updatePlayerList();
+            } catch (error) {
+                console.error('Failed to sync from Firebase:', error);
+            }
+        }
+
+        document.getElementById('send-btn').addEventListener('click', () => {
+            const input = document.getElementById('chat-input');
+            sendChatMessage(input.value);
+        });
+
+        document.getElementById('chat-input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendChatMessage(e.target.value);
+            }
+        });
+
+        document.getElementById('join-btn').addEventListener('click', async () => {
+            const urlInput = document.getElementById('firebase-url').value.trim();
+            const username = document.getElementById('username-input').value.trim();
+            
+            if (!urlInput) {
+                showStatus('Please enter Firebase URL', true);
+                return;
+            }
+            
+            if (!username) {
+                showStatus('Please enter username', true);
+                return;
+            }
+
+            firebaseUrl = urlInput.endsWith('/') ? urlInput.slice(0, -1) : urlInput;
+            
+            showStatus('Connecting...');
+
+            try {
+                await fetchFirebase('test', 'PUT', { connected: true });
+                
+                myPlayerId = generateId();
+                myPlayer = {
+                    id: myPlayerId,
+                    username: username,
+                    x: canvas.width / 2,
+                    y: canvas.height * 0.2,
+                    color: `hsl(${Math.random() * 360}, 80%, 65%)`,
+                    lastSeen: Date.now()
+                };
+                
+                players[myPlayerId] = myPlayer;
+                await fetchFirebase(`players/${myPlayerId}`, 'PUT', myPlayer);
+                await addToHistory(username);
+                
+                showStatus('Connected! Entering arena...');
+                
+                updateInterval = setInterval(updatePlayerPosition, 200);
+                syncInterval = setInterval(syncFromFirebase, 500);
+                
+                window.addEventListener('beforeunload', async () => {
+                    try {
+                        await fetchFirebase(`players/${myPlayerId}`, 'DELETE');
+                    } catch (e) {}
+                });
+
+                setTimeout(() => {
+                    document.getElementById('setup-screen').style.display = 'none';
+                    document.getElementById('game-container').style.display = 'block';
+                    gameLoop();
+                }, 1000);
+                
+            } catch (error) {
+                console.error('Firebase connection error:', error);
+                showStatus('Connection failed. Check your URL.', true);
+            }
+        });
+
+        document.getElementById('username-input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                document.getElementById('join-btn').click();
+            }
+        });
+
+        const keys = {};
+        window.addEventListener('keydown', (e) => {
+            keys[e.key.toLowerCase()] = true;
+        });
+        
+        window.addEventListener('keyup', (e) => {
+            keys[e.key.toLowerCase()] = false;
+        });
+
+        function movePlayer() {
+            if (!myPlayer) return;
+            
+            const speed = 3;
+            
+            if (keys['arrowup'] || keys['w']) {
+                myPlayer.y = Math.max(30, myPlayer.y - speed);
+            }
+            if (keys['arrowdown'] || keys['s']) {
+                myPlayer.y = Math.min(canvas.height - 30, myPlayer.y + speed);
+            }
+            if (keys['arrowleft'] || keys['a']) {
+                myPlayer.x = Math.max(30, myPlayer.x - speed);
+            }
+            if (keys['arrowright'] || keys['d']) {
+                myPlayer.x = Math.min(canvas.width - 30, myPlayer.x + speed);
+            }
+            
+            players[myPlayerId] = myPlayer;
+            checkVote();
+        }
+
+        async function checkVote() {
+            let newVote = null;
+            
+            for (let i = 0; i < bubbles.length; i++) {
+                const bubble = bubbles[i];
+                const dx = myPlayer.x - bubble.x;
+                const dy = myPlayer.y - bubble.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                
+                if (distance < bubble.radius) {
+                    newVote = i;
+                    break;
+                }
+            }
+            
+            if (newVote !== currentVote) {
+                if (currentVote !== null) {
+                    bubbles[currentVote].votes = Math.max(0, bubbles[currentVote].votes - 1);
+                }
+                
+                if (newVote !== null) {
+                    bubbles[newVote].votes++;
+                }
+                
+                currentVote = newVote;
+                
+                try {
+                    const votes = bubbles.map(b => b.votes);
+                    await fetchFirebase('votes', 'PUT', votes);
+                } catch (error) {
+                    console.error('Failed to update votes:', error);
+                }
+            }
+        }
+
+        function drawBubbles() {
+            bubbles.forEach((bubble, index) => {
+                const gradient = ctx.createRadialGradient(bubble.x, bubble.y, bubble.radius * 0.7, bubble.x, bubble.y, bubble.radius);
+                gradient.addColorStop(0, bubble.color + '00');
+                gradient.addColorStop(0.7, bubble.color + '40');
+                gradient.addColorStop(1, bubble.color + '80');
+                
+                ctx.beginPath();
+                ctx.arc(bubble.x, bubble.y, bubble.radius, 0, Math.PI * 2);
+                ctx.fillStyle = gradient;
+                ctx.fill();
+                
+                ctx.strokeStyle = bubble.color;
+                ctx.lineWidth = 4;
+                ctx.shadowBlur = 20;
+                ctx.shadowColor = bubble.color;
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+                
+                ctx.fillStyle = 'white';
+                ctx.font = 'bold 32px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(bubble.emoji, bubble.x, bubble.y - 15);
+                
+                ctx.font = 'bold 24px Arial';
+                ctx.fillText(bubble.label, bubble.x, bubble.y + 20);
+                
+                ctx.font = '18px Arial';
+                ctx.fillStyle = '#b8b8ff';
+                ctx.fillText(`${bubble.votes} vote${bubble.votes !== 1 ? 's' : ''}`, bubble.x, bubble.y + 45);
+            });
+        }
+
+        function drawPlayers() {
+            for (let id in players) {
+                const player = players[id];
+                
+                ctx.shadowBlur = 15;
+                ctx.shadowColor = player.color;
+                
+                ctx.beginPath();
+                ctx.arc(player.x, player.y, 14, 0, Math.PI * 2);
+                ctx.fillStyle = player.color;
+                ctx.fill();
+                ctx.strokeStyle = '#fff';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+                
+                ctx.shadowBlur = 0;
+                
+                ctx.font = 'bold 14px Arial';
+                ctx.textAlign = 'center';
+                const textWidth = ctx.measureText(player.username).width;
+                
+                ctx.fillStyle = 'rgba(15, 12, 41, 0.8)';
+                ctx.fillRect(player.x - textWidth/2 - 6, player.y - 32, textWidth + 12, 20);
+                
+                ctx.fillStyle = '#fff';
+                ctx.fillText(player.username, player.x, player.y - 20);
+            }
+        }
+
+        function updateScoreboard() {
+            const voteCounts = document.getElementById('vote-counts');
+            voteCounts.innerHTML = '';
+            
+            bubbles.forEach(bubble => {
+                const div = document.createElement('div');
+                div.className = 'vote-count';
+                div.style.background = bubble.color + '30';
+                div.style.border = `2px solid ${bubble.color}`;
+                div.style.color = 'white';
+                div.textContent = `${bubble.emoji} ${bubble.label}: ${bubble.votes}`;
+                voteCounts.appendChild(div);
+            });
+        }
+
+        function updatePlayerList() {
+            const playerList = document.getElementById('player-list');
+            playerList.innerHTML = '';
+            
+            const playerCount = Object.keys(players).length;
+            const countDiv = document.createElement('div');
+            countDiv.style.fontWeight = 'bold';
+            countDiv.style.marginBottom = '10px';
+            countDiv.style.fontSize = '16px';
+            countDiv.textContent = `${playerCount} player${playerCount !== 1 ? 's' : ''}`;
+            playerList.appendChild(countDiv);
+            
+            for (let id in players) {
+                const player = players[id];
+                const div = document.createElement('div');
+                div.style.fontSize = '13px';
+                div.style.padding = '5px';
+                div.style.marginBottom = '3px';
+                div.innerHTML = `<span style="color: ${player.color}">●</span> ${escapeHtml(player.username)}`;
+                playerList.appendChild(div);
+            }
+        }
+
+        function gameLoop() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            movePlayer();
+            drawBubbles();
+            drawPlayers();
+            updateScoreboard();
+            
+            requestAnimationFrame(gameLoop);
+        }
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            
+            bubbles[0].x = canvas.width * 0.25;
+            bubbles[0].y = canvas.height * 0.5;
+            bubbles[1].x = canvas.width * 0.5;
+            bubbles[1].y = canvas.height * 0.5;
+            bubbles[2].x = canvas.width * 0.75;
+            bubbles[2].y = canvas.height * 0.5;
+        });
+    </script>
+</body>
+</html>
